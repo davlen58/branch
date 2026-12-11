@@ -43,11 +43,21 @@ export function drawCard(text, ref) {
 
   // Largest font size (72 → 34 px) at which the verse fits in the space available.
   const maxTextHeight = H - 2 * PAD - 260;
+  const quoted = `“${text.replace(/^[“"]|[”"]$/g, '')}”`;
   let size = 72, lines;
-  for (; size >= 34; size -= 2) {
+  for (; ; size -= 2) {
     ctx.font = `${size}px ${SERIF}`;
-    lines = wrap(ctx, `“${text.replace(/^[“"]|[”"]$/g, '')}”`, W - 2 * PAD);
-    if (lines.length * size * 1.4 <= maxTextHeight) break;
+    lines = wrap(ctx, quoted, W - 2 * PAD);
+    if (lines.length * size * 1.4 <= maxTextHeight || size === 34) break;
+  }
+  // A long passage (shared from a topic card) may not fit even at 34 px: show what fits, ending in "…".
+  const maxLines = Math.floor(maxTextHeight / (size * 1.4));
+  if (lines.length > maxLines) {
+    lines = lines.slice(0, maxLines);
+    const last = lines[maxLines - 1];
+    // Drop the last (possibly cut) word, unless it is the only word on the line.
+    const kept = last.includes(' ') ? last.replace(/[\s,;:.]*\S*$/, '') : last;
+    lines[maxLines - 1] = `${kept}…”`;
   }
 
   const lineHeight = size * 1.4;

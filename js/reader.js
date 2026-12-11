@@ -2,14 +2,15 @@
 //
 // Topic mode (from a topic card or the topic strip):
 //   Swipe up/down     = the topic's passages, each shown in full on one card (exactly as Nave cites it)
-//   Tap a passage     = read on from there, verse by verse
+//   Each card         = Save (or double-tap), Share, Aα Words, Bible.is, like a verse in the feed
+//   Read on ›         = continue from that passage in the main Read feed, just like "Go to"
 //   Swipe left/right  = previous / next topic
-//   ‹ Today           = back to the Today screen (from reading on: ‹ back to the passages)
+//   ‹ Today           = back to the Today screen
 // Verse mode (verse of the day, plan days): open-ended verse-by-verse reading.
 //
 // The topic's icon travels from its card into the header (and back) so the reader stays oriented.
-import { createFeed } from './feed.js';
-import { getRange, rangeLabel } from './bible.js';
+import { createFeed, addDoubleTap, heartBurst, setSaved, makeActions } from './feed.js';
+import { getRange, rangeLabel, itemOf } from './bible.js';
 import { icon } from './icons.js';
 import { toggleWordsIn } from './words.js';
 
@@ -34,7 +35,8 @@ function transition(update) {
   return { updated: vt.updateCallbackDone.catch(() => {}), finished: vt.finished.catch(() => {}) };
 }
 
-export function createReader(feedOptions, { onTopicIndex, startIndexFor = () => 0, onPassageSeen, onClose } = {}) {
+export function createReader(feedOptions, { onTopicIndex, startIndexFor = () => 0, onPassageSeen, onClose, onReadOn } = {}) {
+  const { isSaved, onToggleSave, onShare } = feedOptions;
   const $ = (id) => document.getElementById(id);
   const root = $('reader');
   const feedEl = $('reader-feed');
@@ -44,8 +46,8 @@ export function createReader(feedOptions, { onTopicIndex, startIndexFor = () => 
   let topics = [];
   let topic = null;
   let index = 0;
-  let mode = 'verses';   // 'passages' (topic cards) or 'verses' (reading verse by verse)
-  let pendingTopic = null;   // a topic chosen from the strip while reading on
+  let mode = 'verses';   // 'passages' (topic cards) or 'verses' (verse of the day, plan days)
+  let pendingReadOn = null;   // where "Read on" goes once the reader has closed (see popstate)
 
   const headerIcon = () => $('reader-icon').querySelector('svg');
   const cardIcon = (id) => document.querySelector(`.topic-card[data-topic="${id}"] svg`);
@@ -59,8 +61,6 @@ export function createReader(feedOptions, { onTopicIndex, startIndexFor = () => 
     mode = m;
     list.hidden = m !== 'passages';
     feedEl.hidden = m !== 'verses';
-    $('reader-close').textContent = m === 'verses' && topic ? `‹ ${topic.name}` : '‹ Today';
-    $('reader-close').setAttribute('aria-label', m === 'verses' && topic ? `Back to ${topic.name} passages` : 'Back to Today');
   }
 
   function setHeader(t) {
@@ -77,9 +77,7 @@ export function createReader(feedOptions, { onTopicIndex, startIndexFor = () => 
 
   function updateCount() {
     $('reader-title').textContent = topic.name;
-    $('reader-count').textContent = mode === 'passages'
-      ? `${index + 1} of ${topic.passages.length} · ↔ topics`
-      : 'Reading on, verse by verse';
+    $('reader-count').textContent = `${index + 1} of ${topic.passages.length} · ↔ topics`;
   }
 
   // ---------- Topic strip ----------
@@ -92,14 +90,7 @@ export function createReader(feedOptions, { onTopicIndex, startIndexFor = () => 
       chip.innerHTML = `${icon(t.icon, 18)}<span></span>`;
       chip.querySelector('span').textContent = t.name;
       chip.addEventListener('click', () => {
-        if (t === topic && mode === 'passages') return;
-        if (mode === 'verses' && topic) {
-          // Leave "reading on" through history first (keeps the phone's Back button in step),
-          // then open the chosen topic once that has happened.
-          pendingTopic = { t, icon: chip.querySelector('svg') };
-          history.back();
-          return;
-        }
+        if (t === topic) return;
         openTopic(t, startIndexFor(t.id), chip.querySelector('svg'));
       });
       return chip;
@@ -150,28 +141,36 @@ export function createReader(feedOptions, { onTopicIndex, startIndexFor = () => 
   }, { passive: true });
 
   function makeCard(range, i) {
-    // A plain article with two real buttons ("Read on", "Aα Words"), not one big button: screen readers
-    // treat everything inside a button as a single item, which would hide the words and the Words button.
+    // A plain article with real buttons, not one big button: screen readers treat everything inside a
+    // button as a single item, which would hide the words and the actions.
     const card = document.createElement('article');
     card.className = 'pcard';
     card.dataset.i = i;
     card.innerHTML = `<div class="pinner"><p class="pref"></p><div class="ptext"></div>
-      <div class="pfoot"><button class="pmore link-btn">Read on ›</button>
-      <button class="words" aria-pressed="false" aria-label="Show original-language words" hidden>Aα Words</button></div></div>`;
+      <div class="pfoot"><button class="pmore">Read on ›</button></div></div>`;
     card.querySelector('.pref').textContent = rangeLabel(range);
     card._range = range;
-    // A card whose passage couldn't load retries instead of opening an empty reading.
-    const activate = () => (card._filled ? readOn(range) : fillCard(card));
+    card._item = itemOf(range);
+    // The actions stay hidden until the passage's text has arrived (fillCard), so nothing can be
+    // saved or shared without its text.
+    const actions = makeActions(card._item, () => card._text, { isSaved, onToggleSave, onShare });
+    actions.hidden = true;
+    card.querySelector('.pfoot').prepend(actions);
     const wordsBtn = card.querySelector('.words');
     wordsBtn.addEventListener('click', () => toggleWordsIn(
       [...card.querySelectorAll('.pverse')].map((el) => ({ el, pos: el._pos })), wordsBtn));
-    // Tapping anywhere on the card (except the Words button; words are handled by words.js) also reads on.
-    card.addEventListener('click', (e) => {
-      if (!e.target.closest('.words, .w')) activate();
-    });
+    // A card whose passage couldn't load shows "Try again" instead of "Read on".
+    card.querySelector('.pmore').addEventListener('click', () => (card._filled ? readOn(range) : fillCard(card)));
     filler.observe(card);
     return card;
   }
+
+  // Double-tap a passage to save it, as with a verse in the feed (only ever saves; ♥ Saved removes).
+  addDoubleTap(list, '.pcard', (card, x, y) => {
+    if (!card._filled) return;
+    if (!isSaved(card._item)) setSaved(card, onToggleSave(card._item, card._text));
+    heartBurst(card, x, y);
+  });
 
   // Fill a card with the whole passage at full reading size. A long passage makes the card taller
   // than the screen: the reader scrolls through it, and only after its end does the next card snap in.
@@ -215,7 +214,8 @@ export function createReader(feedOptions, { onTopicIndex, startIndexFor = () => 
       n.textContent = pos.v;
       return [n, v, document.createTextNode(' ')];
     }));
-    card.querySelector('.words').hidden = false;
+    card._text = verses.map((x) => x.text).join(' ');
+    card.querySelector('.actions').hidden = false;
     card.classList.toggle('tall', card.offsetHeight > list.clientHeight + 1);
     // A card above the reader that just grew would push the text they're reading down.
     // Shift the scroll by the same amount so nothing moves (not every browser does this itself).
@@ -272,23 +272,15 @@ export function createReader(feedOptions, { onTopicIndex, startIndexFor = () => 
     for (const card of list.querySelectorAll('.pcard.unavailable')) fillCard(card);
   });
 
-  // ---------- Reading on, verse by verse ----------
-  async function readOn(range) {
+  // ---------- Read on ----------
+  // Like "Go to": the main Read feed opens at the passage's first verse, and reading carries on from there
+  // (it becomes the saved reading place). The reader closes first, through history, so the phone's
+  // Back button stays in step; popstate then hands the place to main.js.
+  function readOn(range) {
+    if (leaving) return;   // a second tap before the first has taken effect
     const [b, c, v] = range;
-    history.pushState({ reader: true, readingOn: true }, '');   // phone Back returns to the passages
-    setMode('verses');
-    updateCount();
-    try {
-      await feed.jumpTo({ b, c, v });
-    } catch {
-      history.back();   // couldn't load: return to the passage cards rather than show old verses
-    }
-  }
-
-  function backToPassages() {
-    setMode('passages');
-    updateCount();
-    scrollToCard(index);
+    pendingReadOn = { b, c, v };
+    leave();
   }
 
   // ---------- Verse of the day, plan days ----------
@@ -320,6 +312,16 @@ export function createReader(feedOptions, { onTopicIndex, startIndexFor = () => 
     }).finished.then(() => { if (to) to.style.viewTransitionName = ''; });
   }
 
+  // Close the reader by stepping back in history (so the phone's Back button stays in step).
+  // Only one step at a time: a quick double-tap on "‹ Today" or "Read on" would otherwise step back
+  // twice and leave the app. popstate clears the flag.
+  let leaving = false;
+  function leave() {
+    if (leaving || root.hidden) return;
+    leaving = true;
+    history.back();
+  }
+
   // ---------- Gestures and keys ----------
   // Sideways swipe on the passage cards = previous / next topic (vertical scrolling is the browser's).
   let start = null;
@@ -340,19 +342,27 @@ export function createReader(feedOptions, { onTopicIndex, startIndexFor = () => 
     if (root.hidden) return;
     if (e.key === 'ArrowRight') switchTopic(1);
     if (e.key === 'ArrowLeft') switchTopic(-1);
-    if (e.key === 'Escape') history.back();
+    if (e.key === 'Escape') leave();
   });
 
-  $('reader-close').addEventListener('click', () => history.back());
+  $('reader-close').addEventListener('click', leave);
   window.addEventListener('popstate', () => {
+    leaving = false;
     if (root.hidden) return;
-    if (pendingTopic) {
-      const { t, icon: from } = pendingTopic;
-      pendingTopic = null;
-      openTopic(t, startIndexFor(t.id), from);
-    } else if (mode === 'verses' && topic) backToPassages();
-    else close();
+    if (pendingReadOn) {
+      const pos = pendingReadOn;
+      pendingReadOn = null;
+      root.hidden = true;   // no icon animation: the Read feed takes over the screen
+      topic = null;
+      onClose?.();
+      onReadOn?.(pos);
+    } else close();
   });
 
-  return { openVerse, openTopic, setTopics, refreshSaved: feed.refreshSaved };
+  function refreshSaved() {
+    feed.refreshSaved();
+    for (const card of list.children) setSaved(card, isSaved(card._item));
+  }
+
+  return { openVerse, openTopic, setTopics, refreshSaved };
 }

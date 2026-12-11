@@ -7,6 +7,74 @@ import { toggleWords } from './words.js';
 const BATCH = 8;        // slides added at a time
 const MAX_SLIDES = 40;  // slides kept in the page at most
 
+// The Save button's look: ♡ Save / ♥ Saved. Shared with the topic passage cards (reader.js).
+export function setSaved(item, saved) {
+  const btn = item.querySelector('.save');
+  btn.setAttribute('aria-pressed', String(saved));
+  btn.textContent = saved ? '♥ Saved' : '♡ Save';
+}
+
+// The row of actions under a verse or a topic passage: Save, Share, Aα Words, Bible.is.
+// `item` is a verse { b, c, v } or a passage { b, c, v, c2, v2 }; getText() returns its text when tapped.
+// The caller wires the Words button (verses and passages show words differently).
+export function makeActions(item, getText, { isSaved, onToggleSave, onShare }) {
+  const kind = item.c2 ? 'passage' : 'verse';
+  const box = document.createElement('div');
+  box.className = 'actions';
+  box.innerHTML = `
+    <button class="save" aria-label="Save ${kind}">♡ Save</button>
+    <button class="share" aria-label="Share ${kind}">Share</button>
+    <button class="words" aria-pressed="false" aria-label="Show original-language words">Aα Words</button>
+    <a class="open" target="_blank" rel="noopener">Bible.is ↗</a>`;
+  box.querySelector('.open').href = bibleIsUrl(item);
+  setSaved(box, isSaved(item));
+  box.querySelector('.save').addEventListener('click', () => setSaved(box, onToggleSave(item, getText())));
+  box.querySelector('.share').addEventListener('click', () => onShare(item, getText()));
+  return box;
+}
+
+// Calls onDouble(item, x, y) when an element matching itemSelector inside `el` is double-tapped
+// (touch or mouse). Taps on buttons, links and underlined words never count, and a finger that
+// moved was a swipe, not a tap. Used by verse slides and topic passage cards.
+const DOUBLE_TAP_MS = 320;
+const MOVE_LIMIT = 12;   // px
+export function addDoubleTap(el, itemSelector, onDouble) {
+  let down = null;
+  let lastTap = null;
+  el.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+  el.addEventListener('pointerup', (e) => {
+    const item = e.target.closest(itemSelector);
+    const moved = !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > MOVE_LIMIT;
+    down = null;
+    // A tap on an underlined word opens its definition (words.js, on click) and never counts.
+    if (!item || moved || e.target.closest('button, a, .w')) { lastTap = null; return; }
+    const now = performance.now();
+    if (lastTap && lastTap.item === item && now - lastTap.time < DOUBLE_TAP_MS
+        && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) {
+      lastTap = null;
+      onDouble(item, e.clientX, e.clientY);
+    } else {
+      lastTap = { item, time: now, x: e.clientX, y: e.clientY };
+    }
+  });
+  // A mouse double-click would also select a word; clear that so only the heart shows.
+  el.addEventListener('dblclick', (e) => {
+    if (e.target.closest(itemSelector) && !e.target.closest('button, a')) window.getSelection()?.removeAllRanges();
+  });
+}
+
+// A heart that pops up where the reader tapped.
+export function heartBurst(item, x, y) {
+  const r = item.getBoundingClientRect();
+  const h = document.createElement('span');
+  h.className = 'heart-burst';
+  h.textContent = '♥';
+  h.style.left = `${x - r.left}px`;
+  h.style.top = `${y - r.top}px`;
+  item.append(h);
+  h.addEventListener('animationend', () => h.remove());
+}
+
 export function createFeed(el, { onVerse, isSaved, onToggleSave, onShare }) {
   let busy = false;
   const posOf = (slide) => JSON.parse(slide.dataset.pos);
@@ -20,21 +88,10 @@ export function createFeed(el, { onVerse, isSaved, onToggleSave, onShare }) {
     const s = document.createElement('article');
     s.className = 'slide';
     s.dataset.pos = JSON.stringify(pos);
-    s.innerHTML = `
-      <p class="verse"></p>
-      <p class="ref"></p>
-      <div class="actions">
-        <button class="save" aria-label="Save verse">♡ Save</button>
-        <button class="share" aria-label="Share verse">Share</button>
-        <button class="words" aria-pressed="false" aria-label="Show original-language words">Aα Words</button>
-        <a class="open" target="_blank" rel="noopener">Bible.is ↗</a>
-      </div>`;
+    s.innerHTML = '<p class="verse"></p><p class="ref"></p>';
     s.querySelector('.verse').textContent = text;
     s.querySelector('.ref').textContent = `${label(pos)} · BSB`;
-    s.querySelector('.open').href = bibleIsUrl(pos);
-    setSaved(s, isSaved(pos));
-    s.querySelector('.save').addEventListener('click', () => setSaved(s, onToggleSave(pos, text)));
-    s.querySelector('.share').addEventListener('click', () => onShare(pos, text));
+    s.append(makeActions(pos, () => text, { isSaved, onToggleSave, onShare }));
     const wordsBtn = s.querySelector('.words');
     wordsBtn.addEventListener('click', () => toggleWords(s, pos, wordsBtn));
     io.observe(s);
@@ -42,53 +99,13 @@ export function createFeed(el, { onVerse, isSaved, onToggleSave, onShare }) {
   }
 
   // Double-tap a verse to save it (like Instagram: it only ever saves, never un-saves;
-  // the ♥ Saved button is how you remove one). Works for touch and mouse double-click.
-  const DOUBLE_TAP_MS = 320;
-  const MOVE_LIMIT = 12;   // px: more movement than this was a swipe, not a tap
-  let down = null;
-  let lastTap = null;
-  el.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
-  el.addEventListener('pointerup', (e) => {
-    const slide = e.target.closest('.slide');
-    const moved = !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > MOVE_LIMIT;
-    down = null;
-    // A tap on an underlined word opens its definition (words.js handles that on click, which is safe on
-    // Android) and never counts toward a double-tap.
-    if (!slide || moved || e.target.closest('button, a, .w')) { lastTap = null; return; }
-    const now = performance.now();
-    if (lastTap && lastTap.slide === slide && now - lastTap.time < DOUBLE_TAP_MS
-        && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) {
-      lastTap = null;
-      const pos = posOf(slide);
-      if (!isSaved(pos)) setSaved(slide, onToggleSave(pos, slide.querySelector('.verse').textContent));
-      burst(slide, e.clientX, e.clientY);
-    } else {
-      lastTap = { slide, time: now, x: e.clientX, y: e.clientY };
-    }
+  // the ♥ Saved button is how you remove one).
+  addDoubleTap(el, '.slide', (slide, x, y) => {
+    const pos = posOf(slide);
+    if (!isSaved(pos)) setSaved(slide, onToggleSave(pos, slide.querySelector('.verse').textContent));
+    heartBurst(slide, x, y);
   });
 
-  // A mouse double-click would also select a word; clear that so only the heart shows.
-  el.addEventListener('dblclick', (e) => {
-    if (e.target.closest('.slide') && !e.target.closest('button, a')) window.getSelection()?.removeAllRanges();
-  });
-
-  // A heart that pops up where the reader tapped.
-  function burst(slide, x, y) {
-    const r = slide.getBoundingClientRect();
-    const h = document.createElement('span');
-    h.className = 'heart-burst';
-    h.textContent = '♥';
-    h.style.left = `${x - r.left}px`;
-    h.style.top = `${y - r.top}px`;
-    slide.append(h);
-    h.addEventListener('animationend', () => h.remove());
-  }
-
-  function setSaved(slide, saved) {
-    const btn = slide.querySelector('.save');
-    btn.setAttribute('aria-pressed', String(saved));
-    btn.textContent = saved ? '♥ Saved' : '♡ Save';
-  }
 
   // Every jump gets a number. Work that finishes after a newer jump has started is thrown away,
   // so a slow book download can never overwrite the place the reader asked for last.

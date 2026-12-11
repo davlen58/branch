@@ -2,7 +2,7 @@
 //
 // SHELL_VERSION is written by tools/stamp.py before each deploy (a hash of the app files listed in SHELL),
 // so any change to the app or its data reaches installed phones without anyone bumping a number by hand.
-const SHELL_VERSION = 'shell-cef8870e4d';
+const SHELL_VERSION = 'shell-b027f769ad';
 
 // Every site on <account>.github.io shares ONE cache storage, so Branch prefixes its cache names with its
 // own path (e.g. "branch:/branch/:") and only ever deletes caches carrying that prefix.
@@ -16,7 +16,7 @@ const START_BOOK = 'JHN';               // the book the app opens at first (main
 
 const SHELL = [
   './', 'manifest.webmanifest', 'css/app.css',
-  'js/main.js', 'js/bible.js', 'js/feed.js', 'js/store.js', 'js/daily.js', 'js/share.js', 'js/plans.js', 'js/reader.js', 'js/icons.js', 'js/words.js',
+  'js/main.js', 'js/bible.js', 'js/feed.js', 'js/store.js', 'js/daily.js', 'js/share.js', 'js/plans.js', 'js/reader.js', 'js/icons.js', 'js/words.js', 'js/memory.js',
   'data/books.json', 'data/votd.json', 'data/plans.json', 'data/topics.json', 'data/lex/index.json',
   'icons/icon.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
 ];

@@ -1,5 +1,5 @@
 // App start-up: wires the feed, tabs, Today, Saved, Settings and the "Go to" dialog together.
-import { loadBooks, getVerse, label, keyOf, parseRef, fetchJson, bookUrl, BIBLE_CACHE, saveToCache } from './bible.js';
+import { loadBooks, getVerse, label, keyOf, itemKey, itemLabel, parseRef, fetchJson, bookUrl, BIBLE_CACHE, saveToCache } from './bible.js';
 import { createFeed } from './feed.js';
 import * as store from './store.js';
 import { dayKey, verseOfTheDay, recordVerseRead, displayStreak, emptyStreak, VERSES_PER_DAY } from './daily.js';
@@ -8,13 +8,14 @@ import { loadPlans, parsePassage, currentDay, reachedEnd } from './plans.js';
 import { createReader } from './reader.js';
 import { icon } from './icons.js';
 import { setUpWordSheet, saveWordStudy, countSavedWordStudy } from './words.js';
+import { createMemory, gamesLearned, GAMES } from './memory.js';
 
 setUpWordSheet();   // the original-language word sheet (opened from a verse's "Aα Words" mode)
 
 const $ = (id) => document.getElementById(id);
-const START = { b: 'JHN', c: 15, v: 1 };   // first launch opens at the vine and the branches
+const START = { b: 'JHN', c: 15, v: 4 };   // first launch opens at "Remain in Me, and I will remain in you"
 
-let saved = store.get('saved', []);          // [{ b, c, v, text }]
+let saved = store.get('saved', []);          // [{ b, c, v, text }], or a passage [{ b, c, v, c2, v2, text }]
 let streak = store.get('streak', emptyStreak());
 let lastCounted = null;
 
@@ -45,31 +46,44 @@ function toast(msg) {
 }
 
 // ---------- Saved verses ----------
-const isSaved = (pos) => saved.some((s) => keyOf(s) === keyOf(pos));
+// `item` is a verse { b, c, v } or a passage from a topic card { b, c, v, c2, v2 } (see bible.js itemOf).
+const isSaved = (item) => saved.some((s) => itemKey(s) === itemKey(item));
 
-function toggleSave(pos, text) {
-  if (isSaved(pos)) saved = saved.filter((s) => keyOf(s) !== keyOf(pos));
-  else saved = [{ ...pos, text }, ...saved];
+function toggleSave(item, text) {
+  if (isSaved(item)) saved = saved.filter((s) => itemKey(s) !== itemKey(item));
+  else saved = [{ ...item, text }, ...saved];
   store.set('saved', saved);
   renderSaved();
   feed?.refreshSaved();      // keep the heart in sync in both the main feed and the side reader
   reader?.refreshSaved();
-  return isSaved(pos);
+  return isSaved(item);
 }
+
+// Memory practice (js/memory.js) opens over the Saved page; its progress shows on each saved verse.
+const memory = createMemory({ onClose: () => renderSaved() });
 
 function renderSaved() {
   const list = $('saved-list');
   list.replaceChildren(...saved.map((s) => {
     const li = document.createElement('li');
-    li.innerHTML = '<p class="v"></p><div class="meta"><a href="#"></a><button>Remove</button></div>';
+    li.innerHTML = `<p class="v"></p><div class="meta"><a href="#"></a>
+      <span class="mem-progress"></span><span class="saved-actions"><button class="practice">Practice</button><button class="remove">Remove</button></span></div>`;
     li.querySelector('.v').textContent = s.text;
     const link = li.querySelector('a');
-    link.textContent = label(s);
+    link.textContent = itemLabel(s);
     link.addEventListener('click', (e) => { e.preventDefault(); openInFeed(s); });
-    li.querySelector('button').addEventListener('click', () => toggleSave(s, s.text));
+    // One leaf per memory game finished for this verse (all of a passage's verses).
+    const learned = gamesLearned(s);
+    const progress = li.querySelector('.mem-progress');
+    progress.innerHTML = GAMES.map((g, i) => `<span class="${i < learned ? 'on' : ''}"></span>`).join('');
+    progress.setAttribute('aria-label', `Memory games finished: ${learned} of ${GAMES.length}`);
+    progress.setAttribute('role', 'img');
+    li.querySelector('.practice').addEventListener('click', () => memory.open(s));
+    li.querySelector('.remove').addEventListener('click', () => toggleSave(s, s.text));
     return li;
   }));
   $('saved-empty').hidden = saved.length > 0;
+  $('saved-memory-hint').hidden = saved.length === 0;
 }
 
 // ---------- Feed and side reader ----------
@@ -107,11 +121,12 @@ renderStreak();
 const verseActions = {
   isSaved,
   onToggleSave: toggleSave,
-  onShare: async (pos, text) => {
-    const r = await shareVerse(text, label(pos));
-    if (r === 'copied') toast('Verse copied');
+  onShare: async (item, text) => {
+    const what = item.c2 ? 'passage' : 'verse';
+    const r = await shareVerse(text, itemLabel(item));
+    if (r === 'copied') toast(what === 'passage' ? 'Passage copied' : 'Verse copied');
     if (r === 'saved') toast('Image saved');
-    if (r === 'failed') toast("Couldn't share this verse");
+    if (r === 'failed') toast(`Couldn't share this ${what}`);
   },
 };
 
@@ -139,6 +154,7 @@ reader = createReader({ ...verseActions, onVerse: (pos) => countVerse(pos, { inP
   onTopicIndex: (id, i) => { topicIndex = { ...topicIndex, [id]: i }; store.set('topicPassage', topicIndex); },
   startIndexFor: (id) => topicIndex[id] ?? 0,
   onPassageSeen: (positions) => positions.forEach((p) => countVerse(p)),   // counts for the streak only
+  onReadOn: (pos) => openInFeed(pos),   // "Read on" from a topic card works like Go to
   // Back on Today: show what changed while reading (plan progress, streak).
   onClose: () => {
     readingPlanDay = false;
@@ -146,7 +162,8 @@ reader = createReader({ ...verseActions, onVerse: (pos) => countVerse(pos, { inP
   },
 });
 
-async function openInFeed(pos) {
+async function openInFeed({ b, c, v }) {   // a saved passage opens at its first verse
+  const pos = { b, c, v };
   showView('feed');
   try {
     await feed.jumpTo(pos);
@@ -460,7 +477,7 @@ async function start() {
     const ok = (await getVerse(pos).catch(() => null)) != null;
     if (!ok && keyOf(pos) !== keyOf(START)) {
       heldPosition = pos;
-      toast(`${label(pos)} isn't saved offline yet. Opening John 15.`);
+      toast(`${label(pos)} isn't saved offline yet. Opening ${label(START)}.`);
     }
     await feed.jumpTo(ok ? pos : START);
     setTimeout(showInstallHelp, 4000);

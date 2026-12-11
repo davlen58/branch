@@ -79,6 +79,7 @@ main { flex: 1; min-height: 0; position: relative; }
 .verse { font-family: var(--font-verse); font-size: clamp(1.35rem, 5.2vw, 2rem); line-height: 1.45; margin: 0 0 16px; }
 .ref { color: var(--muted); margin: 0 0 24px; font-size: .95rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px 12px; }
+.actions[hidden] { display: none; }   /* the display rule above would otherwise override [hidden] */
 .actions .words[aria-pressed="true"], .pfoot .words[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
 
 /* Word mode: located words get a soft underline and become tappable (verse slides and passage cards). */
@@ -200,7 +201,8 @@ svg.icon * { vector-effect: non-scaling-stroke; }
 /* At least one screen tall; a long passage makes its card taller. Browsers let you scroll freely
    inside a snap item taller than the screen, then snap to the next item after its end. */
 .pcard {
-  min-height: 100%; scroll-snap-align: start; scroll-snap-stop: always; cursor: pointer;
+  position: relative;   /* the double-tap heart is placed inside the card */
+  min-height: 100%; scroll-snap-align: start; scroll-snap-stop: always;
   display: flex; flex-direction: column;
   padding: 24px 28px; max-width: 640px; margin: 0 auto;
 }
@@ -215,12 +217,13 @@ svg.icon * { vector-effect: non-scaling-stroke; }
 .ptext.size-m { font-size: 1.4rem; line-height: 1.5; }                          /* 22.4px */
 .ptext.size-s { font-size: 1.2rem; line-height: 1.55; }
 .vnum { color: var(--accent); font-family: var(--font-ui); font-size: .62em; font-weight: 600; margin-right: 3px; }
-.pmore { margin: 0; color: var(--accent); font-size: .9rem; font-weight: 600; background: none; border: none; padding: 6px 0; cursor: pointer; }
-.pfoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.pfoot .words {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
-  padding: 6px 14px; cursor: pointer; color: var(--text); font-size: .85rem;
+/* The card's actions match a verse in the feed; "Read on" below them is the way forward into the Read feed. */
+.pfoot { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.pmore {
+  margin: 0; background: var(--accent); color: var(--bg); border: none; border-radius: 999px;
+  padding: 9px 18px; font-size: .9rem; font-weight: 600; cursor: pointer;
 }
+.pcard.unavailable .pmore { background: var(--surface); color: var(--text); border: 1px solid var(--line); }
 .passages.slide-left { animation: in-left .28s ease-out; }
 .passages.slide-right { animation: in-right .28s ease-out; }
 .feed.slide-left { animation: in-left .28s ease-out; }
@@ -257,6 +260,45 @@ svg.icon * { vector-effect: non-scaling-stroke; }
 .saved-list .v { font-family: var(--font-verse); margin: 0 0 6px; }
 .saved-list .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: .9rem; }
 .saved-list button { background: none; border: none; color: var(--accent); cursor: pointer; padding: 0; }
+.saved-list .meta { align-items: center; gap: 10px; }
+.saved-actions { display: flex; gap: 16px; }
+.saved-list .practice { font-weight: 600; }
+/* Memory progress: one dot per game finished (js/memory.js GAMES). */
+.mem-progress { display: inline-flex; gap: 4px; margin-left: auto; }
+.mem-progress span { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--accent); }
+.mem-progress span.on { background: var(--accent); }
+
+/* ---- Memory practice (same frame as the side reader) ---- */
+.mem-spacer { flex: 0 0 92px; }
+#mem-close { flex: 0 0 92px; white-space: nowrap; }
+.mem-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+.mem-stage { max-width: 640px; margin: 0 auto; padding: 20px 24px 12px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.mem-hint { margin: 0; font-size: .9rem; }
+.mem-verse { font-family: var(--font-verse); font-size: 1.35rem; line-height: 1.6; margin: 0; }
+.mem-pool { display: flex; flex-wrap: wrap; gap: 10px; }
+.mem-piece {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 14px; font-family: var(--font-verse); font-size: 1.05rem; cursor: pointer; color: var(--text);
+}
+.mem-blank {
+  display: inline; background: none; border: none; padding: 0; font: inherit; cursor: pointer;
+  color: var(--muted); letter-spacing: .05em;
+}
+.mem-blank.current { color: var(--accent); font-weight: 600; }
+.mem-blank.filled { color: var(--accent); letter-spacing: normal; cursor: default; }
+.mem-letter { display: inline; background: none; border: none; padding: 0; font: inherit; color: var(--text); cursor: pointer; }
+.mem-input {
+  width: 100%; font-family: var(--font-verse); font-size: 1.1rem; padding: 12px; resize: vertical;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text);
+}
+.mem-done { width: 100%; border-top: 1px solid var(--line); padding-top: 14px; }
+.mem-done-title { font-weight: 700; color: var(--accent); margin: 0 0 10px; font-size: 1.1rem; }
+.mem-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.mem-nav { display: flex; justify-content: space-between; gap: 12px; max-width: 640px; margin: 0 auto; padding: 8px 24px 24px; }
+.mem-nav[hidden] { display: none; }
+.wrong { animation: shake .3s; border-color: var(--danger) !important; }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .wrong { animation: none; } }
 
 /* ---- Tabs ---- */
 .tabs {

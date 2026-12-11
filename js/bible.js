@@ -79,6 +79,12 @@ export function loadBook(id) {
 export const bookInfo = (id) => books.find((b) => b.id === id);
 export const label = (pos) => `${bookInfo(pos.b).name} ${pos.c}:${pos.v}`;
 export const keyOf = (pos) => `${pos.b}.${pos.c}.${pos.v}`;
+
+// A saved item is a verse { b, c, v } or a passage { b, c, v, c2, v2 } (saved from a topic card).
+// A one-verse passage is saved as a plain verse, so its heart matches the same verse in the feed.
+export const itemOf = ([b, c, v, c2, v2]) => (c === c2 && v === v2 ? { b, c, v } : { b, c, v, c2, v2 });
+export const itemKey = (x) => (x.c2 ? `${keyOf(x)}-${x.c2}.${x.v2}` : keyOf(x));
+export const itemLabel = (x) => (x.c2 ? rangeLabel([x.b, x.c, x.v, x.c2, x.v2]) : label(x));
 export const bibleIsUrl = (pos) => `https://live.bible.is/bible/${BIBLE_IS_ID}/${pos.b}/${pos.c}`;
 
 export async function getVerse(pos) {

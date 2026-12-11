@@ -59,6 +59,7 @@
     <section id="view-saved" class="view page" hidden>
       <h2>Saved verses</h2>
       <p id="saved-empty" class="muted">Tap ♡ on any verse to save it here.</p>
+      <p id="saved-memory-hint" class="muted" hidden>Tap Practice to learn a verse by heart with memory games.</p>
       <ul id="saved-list" class="saved-list"></ul>
     </section>
 
@@ -117,6 +118,22 @@
     <nav id="topic-strip" class="topic-strip" aria-label="Switch topic" hidden></nav>
     <div id="reader-passages" class="passages" hidden></div>
     <div id="reader-feed" class="feed"></div>
+  </section>
+
+  <section id="memory" class="reader memory" hidden aria-label="Memory practice">
+    <header class="reader-bar">
+      <button id="mem-close" class="icon-btn" aria-label="Back to Saved">‹ Saved</button>
+      <div class="reader-title"><strong id="mem-title"></strong><small id="mem-sub" class="muted"></small></div>
+      <span class="mem-spacer" aria-hidden="true"></span>
+    </header>
+    <nav id="mem-games" class="topic-strip" aria-label="Choose a game"></nav>
+    <div class="mem-scroll">
+      <div id="mem-stage" class="mem-stage" aria-live="polite"></div>
+      <div id="mem-nav" class="mem-nav" hidden>
+        <button id="mem-prev" class="btn ghost">‹ Previous verse</button>
+        <button id="mem-next" class="btn ghost">Next verse ›</button>
+      </div>
+    </div>
   </section>
 
   <dialog id="jump">
