@@ -1,0 +1,16 @@
+# Internal planning notes: kept local, not published
+PLAN.md
+
+# Local editor / Claude Code settings
+.claude/
+
+# Python build caches
+__pycache__/
+*.pyc
+
+# Source downloads for the data tools (rebuild instructions are in README.md)
+*.tsv
+*.xml
+*.csv
+bsb.txt
+TBES*.txt

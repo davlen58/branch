@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Branch</title>
+  <meta name="description" content="Swipe through the Bible one verse at a time. “I am the vine and you are the branches.” John 15:5">
+  <!-- Browser/status bar colour follows the theme: light and dark by phone setting; main.js overrides
+       both when the user picks Light or Dark in Settings. Values match --bg in css/app.css. -->
+  <meta name="theme-color" content="#faf7f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14130f" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <!-- "default" keeps the iPhone status bar readable in both light and dark themes -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="app-name">Branch</h1>
+    <div class="topbar-right">
+      <span class="streak-badge" role="status" aria-label="Day streak: 0"></span>
+      <button id="jump-open" class="icon-btn" aria-label="Go to a verse">Go to</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-feed" class="view">
+      <div id="feed" class="feed" aria-live="polite"></div>
+      <p id="feed-status" class="status"></p>
+    </section>
+
+    <section id="view-today" class="view page" hidden>
+      <h2>Verse of the day</h2>
+      <blockquote id="votd-text" class="votd"></blockquote>
+      <p id="votd-ref" class="ref"></p>
+      <button id="votd-read" class="btn">Keep reading</button>
+
+      <div class="section-head">
+        <h2>Explore by topic</h2>
+        <button id="topics-toggle" class="link-btn" aria-controls="topic-row" aria-expanded="false">See all</button>
+      </div>
+      <div id="topic-row" class="topic-row" role="list"></div>
+
+      <div class="streak">
+        <span id="streak-count" class="streak-num">0</span>
+        <span>day streak</span>
+      </div>
+      <p id="streak-hint" class="muted"></p>
+
+      <h2 class="plans-heading">Reading plans</h2>
+      <div id="plans"></div>
+    </section>
+
+    <section id="view-saved" class="view page" hidden>
+      <h2>Saved verses</h2>
+      <p id="saved-empty" class="muted">Tap ♡ on any verse to save it here.</p>
+      <ul id="saved-list" class="saved-list"></ul>
+    </section>
+
+    <section id="view-settings" class="view page" hidden>
+      <h2>Settings</h2>
+      <label class="row">Theme
+        <select id="theme">
+          <option value="system">Match phone</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+      <div class="row">
+        <span>Offline Bible<br><small class="muted" id="offline-status">Books are saved as you read them.</small></span>
+        <button id="download-all" class="btn">Download all</button>
+      </div>
+      <div class="row">
+        <span>Offline word study<br><small class="muted" id="words-status">Words are saved as you use them.</small></span>
+        <button id="download-words" class="btn">Download</button>
+      </div>
+      <p class="muted"><a href="https://github.com/davlen58/branch/issues" target="_blank" rel="noopener">Report a problem or suggest an idea</a>
+        (needs a free GitHub account)</p>
+      <blockquote class="theme-verse">“I am the vine and you are the branches. The one who remains in Me, and I in him,
+        will bear much fruit. For apart from Me you can do nothing.”<cite>John 15:5</cite></blockquote>
+      <p class="muted credit">Scripture: Berean Standard Bible (BSB), dedicated to the public domain.<br>
+        Topics: Nave's Topical Bible (Orville J. Nave, 1896), data from
+        <a href="https://github.com/BradyStephenson/bible-data" target="_blank" rel="noopener">BradyStephenson/bible-data</a>,
+        licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; topics selected and filtered for Branch.<br>
+        Original-language words: Hebrew definitions from Strong's Hebrew Dictionary (public domain), XML by the
+        <a href="https://github.com/openscriptures/HebrewLexicon" target="_blank" rel="noopener">Open Scriptures Hebrew Bible Project</a>
+        (CC BY 4.0); Greek definitions from Abbott-Smith via the STEPBible Brief lexicon (Tyndale House, Cambridge, and
+        <a href="https://www.stepbible.org" target="_blank" rel="noopener">STEPBible.org</a>;
+        <a href="https://github.com/STEPBible/STEPBible-Data" target="_blank" rel="noopener">STEPBible-Data</a>, CC BY 4.0).
+        Changes: converted to plain text, shortened for display, one main Greek sense kept per word.
+        Word links from the BSB Translation Tables (Berean Bible, public domain).<br>
+        No accounts, no ads, no tracking. Everything stays on your phone.</p>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="Sections">
+    <button data-view="feed" aria-current="page">Read</button>
+    <button data-view="today">Today</button>
+    <button data-view="saved">Saved</button>
+    <button data-view="settings">Settings</button>
+  </nav>
+
+  <section id="reader" class="reader" hidden aria-label="Reader">
+    <header class="reader-bar">
+      <button id="reader-close" class="icon-btn" aria-label="Back to Today">‹ Today</button>
+      <div class="reader-title">
+        <span class="reader-name"><span id="reader-icon" class="reader-icon" aria-hidden="true"></span><strong id="reader-title"></strong></span>
+        <small id="reader-count" class="muted"></small>
+      </div>
+      <span class="streak-badge reader-streak" role="status" aria-label="Day streak: 0"></span>
+    </header>
+    <nav id="topic-strip" class="topic-strip" aria-label="Switch topic" hidden></nav>
+    <div id="reader-passages" class="passages" hidden></div>
+    <div id="reader-feed" class="feed"></div>
+  </section>
+
+  <dialog id="jump">
+    <form method="dialog" id="jump-form">
+      <label for="jump-input">Go to a verse</label>
+      <input id="jump-input" placeholder="John 3:16" autocomplete="off" autocapitalize="words" enterkeyhint="go">
+      <p id="jump-error" class="error" hidden>Couldn't find that verse. Try “Psalm 23” or “Romans 8:28”.</p>
+      <div class="dialog-actions">
+        <button value="cancel" type="button" id="jump-cancel" class="btn ghost">Cancel</button>
+        <button value="go" class="btn">Go</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="install-card" class="install-card" hidden>
+    <p><strong>Add Branch to your home screen</strong></p>
+    <p id="install-steps"></p>
+    <button id="install-dismiss" class="btn ghost">Got it</button>
+  </div>
+
+  <!-- Original-language word sheet (one element, reused for every word) -->
+  <div id="word-sheet" class="sheet" hidden>
+    <div class="sheet-backdrop"></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Original-language word">
+      <div class="sheet-head">
+        <div class="sheet-grip" aria-hidden="true"></div>
+        <button id="ws-close" class="sheet-close" aria-label="Close">✕</button>
+      </div>
+      <div id="ws-scroll" class="sheet-scroll">
+        <div id="ws-body"></div>
+        <p class="sheet-credit">Hebrew: Strong's Hebrew Dictionary (public domain), via the
+          <a href="https://github.com/openscriptures/HebrewLexicon" target="_blank" rel="noopener">Open Scriptures Hebrew Bible Project</a>.
+          Greek: Abbott-Smith, via the STEPBible Brief lexicon (Tyndale House, Cambridge;
+          <a href="https://github.com/STEPBible/STEPBible-Data" target="_blank" rel="noopener">STEPBible-Data</a>, CC BY 4.0).
+          Definitions shortened for display. Word links: BSB Translation Tables (public domain).</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,21 @@
+[
+  {
+    "id": "abide",
+    "title": "Abide: 7 days in John 15–17",
+    "about": "Jesus' words on the vine and the branches, and his prayer for his followers.",
+    "days": ["John 15:1-8", "John 15:9-17", "John 15:18-27", "John 16:1-15", "John 16:16-33", "John 17:1-19", "John 17:20-26"]
+  },
+  {
+    "id": "john",
+    "title": "The Gospel of John in 21 days",
+    "about": "One chapter a day through the whole Gospel of John.",
+    "days": ["John 1", "John 2", "John 3", "John 4", "John 5", "John 6", "John 7", "John 8", "John 9", "John 10",
+             "John 11", "John 12", "John 13", "John 14", "John 15", "John 16", "John 17", "John 18", "John 19", "John 20", "John 21"]
+  },
+  {
+    "id": "comfort",
+    "title": "Psalms of comfort: 7 days",
+    "about": "Seven psalms for hard seasons.",
+    "days": ["Psalm 23", "Psalm 27", "Psalm 46", "Psalm 91", "Psalm 103", "Psalm 121", "Psalm 139"]
+  }
+]

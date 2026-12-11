@@ -1,0 +1,326 @@
+:root {
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --text: #1c1a17;
+  --muted: #6b655c;
+  --accent: #9a5b13;
+  --line: #e4ddd2;
+  --danger: #b3261e;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-verse: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14130f; --surface: #1f1d19; --text: #f1ece3; --muted: #a39b8e;
+    --accent: #e0a458; --line: #34302a; --danger: #f2b8b5; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14130f; --surface: #1f1d19; --text: #f1ece3; --muted: #a39b8e;
+  --accent: #e0a458; --line: #34302a; --danger: #f2b8b5; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg); color: var(--text); font-family: var(--font-ui);
+  display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+}
+button, input, select { font: inherit; color: inherit; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 8px) 16px 8px; border-bottom: 1px solid var(--line);
+}
+.app-name { font-size: 1.1rem; margin: 0; letter-spacing: .04em; }
+.icon-btn { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+/* Small streak counter shown at the top of every screen. */
+.streak-badge {
+  display: inline-flex; align-items: center; gap: 3px; font-weight: 700; font-size: .95rem;
+  color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.streak-badge svg { color: var(--muted); }
+.streak-badge.active, .streak-badge.active svg { color: var(--accent); }
+
+main { flex: 1; min-height: 0; position: relative; }
+.view { height: 100%; }
+.page { overflow-y: auto; padding: 16px; max-width: 640px; margin: 0 auto; }
+
+/* ---- Feed ---- */
+.feed {
+  height: 100%; overflow-y: auto; scroll-snap-type: y mandatory;
+  overflow-anchor: none;          /* we adjust scroll ourselves when prepending */
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;            /* no double-tap zoom: double-tap saves the verse instead */
+}
+.slide {
+  position: relative;
+  height: 100%; scroll-snap-align: start; scroll-snap-stop: always;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 24px 28px; max-width: 640px; margin: 0 auto;
+}
+.heart-burst {
+  position: absolute; pointer-events: none; color: var(--accent); font-size: 88px; line-height: 1;
+  transform: translate(-50%, -50%) scale(0); animation: heart-burst .8s ease-out forwards;
+}
+@keyframes heart-burst {
+  0%   { transform: translate(-50%, -50%) scale(0);   opacity: 0; }
+  25%  { transform: translate(-50%, -50%) scale(1.15); opacity: .95; }
+  45%  { transform: translate(-50%, -50%) scale(.95); opacity: .95; }
+  100% { transform: translate(-50%, -90%) scale(1);   opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heart-burst { animation: heart-fade .6s ease-out forwards; transform: translate(-50%, -50%); }
+  @keyframes heart-fade { from { opacity: .9; } to { opacity: 0; } }
+}
+.verse { font-family: var(--font-verse); font-size: clamp(1.35rem, 5.2vw, 2rem); line-height: 1.45; margin: 0 0 16px; }
+.ref { color: var(--muted); margin: 0 0 24px; font-size: .95rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px 12px; }
+.actions .words[aria-pressed="true"], .pfoot .words[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+
+/* Word mode: located words get a soft underline and become tappable (verse slides and passage cards). */
+.verse .w, .ptext .w {
+  cursor: pointer; border-radius: 4px;
+  text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  text-decoration-thickness: 1.5px; text-underline-offset: 4px;
+}
+.verse .w:hover, .verse .w:focus-visible, .ptext .w:hover, .ptext .w:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); outline: none; }
+.actions button, .actions a {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+  padding: 8px 16px; cursor: pointer; text-decoration: none; color: var(--text); font-size: .9rem;
+}
+.actions .save[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.status { position: absolute; inset: auto 0 16px; text-align: center; color: var(--muted); margin: 0; pointer-events: none; }
+
+/* ---- Pages ---- */
+h2 { font-size: 1.2rem; }
+.votd { font-family: var(--font-verse); font-size: 1.4rem; line-height: 1.5; margin: 0 0 8px; }
+.streak { display: flex; align-items: baseline; gap: 8px; margin-top: 32px; }
+.streak-num { font-size: 3rem; font-weight: 700; color: var(--accent); }
+.muted { color: var(--muted); }
+.plans-heading { margin-top: 36px; }
+.credit a { color: inherit; }
+
+.section-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 36px; }
+.section-head h2 { margin: 0 0 12px; }
+.link-btn { background: none; border: none; color: var(--accent); font-weight: 600; cursor: pointer; padding: 4px 0; }
+
+/* Topic icons: keep line thickness in screen pixels whatever the icon's size.
+   (vector-effect isn't inherited, so it goes on every shape inside the icon.) */
+svg.icon * { vector-effect: non-scaling-stroke; }
+
+/* ---- Topic row (swipe sideways) ---- */
+.topic-row {
+  display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+  margin: 0 -16px; padding: 4px 16px 12px; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.topic-row::-webkit-scrollbar { display: none; }
+
+/* A card: icon + name, a few words from the topic's key verse, then reference and passage count.
+   Bigger topics get bigger cards (wider in the row) and larger words. */
+.topic-card {
+  flex: 0 0 148px; height: 128px; scroll-snap-align: start; cursor: pointer;
+  display: flex; flex-direction: column; gap: 6px; text-align: left;
+  padding: 12px 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface);
+}
+.topic-card.medium { flex-basis: 176px; }
+.topic-card.large { flex-basis: 208px; }
+.topic-card:active { transform: scale(.97); }
+.tc-head { display: flex; align-items: center; gap: 8px; }
+.tc-head svg { color: var(--accent); flex-shrink: 0; }
+.tc-head strong { font-size: 1rem; }
+.topic-card.large .tc-head strong { font-size: 1.15rem; }
+.tc-phrase {
+  font-family: var(--font-verse); font-style: italic; font-size: .92rem; line-height: 1.35;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.topic-card.large .tc-phrase { font-size: 1.02rem; }
+.tc-foot { margin-top: auto; font-size: .75rem; line-height: 1.35; color: var(--muted); }
+
+/* "See all": two-column, Pinterest-style. Cards size to their content; bigger topics use larger type,
+   so they stand taller. CSS columns pack the different heights without gaps. */
+.topic-row.expanded {
+  display: block; columns: 2 150px; column-gap: 12px;
+  overflow-x: visible; margin: 0; padding: 4px 0 12px;
+}
+.topic-row.expanded .topic-card { width: 100%; height: auto; margin: 0 0 12px; break-inside: avoid; }
+.topic-row.expanded .tc-phrase { -webkit-line-clamp: 4; }
+.topic-row.expanded .topic-card.medium .tc-phrase { font-size: 1.05rem; }
+.topic-row.expanded .topic-card.large { padding: 16px; gap: 10px; }
+.topic-row.expanded .topic-card.large .tc-head strong { font-size: 1.3rem; }
+.topic-row.expanded .topic-card.large .tc-phrase { font-size: 1.3rem; }
+
+/* ---- Side reader ---- */
+.reader { position: fixed; inset: 0; z-index: 10; background: var(--bg); display: flex; flex-direction: column; }
+.reader[hidden] { display: none; }
+.reader-bar {
+  display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line);
+  padding: calc(env(safe-area-inset-top) + 8px) 12px 8px;
+}
+.reader-title { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: center; }
+.reader-title small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reader-name { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.reader-icon { display: inline-flex; color: var(--accent); }
+.reader-icon:empty { display: none; }
+
+/* Topic strip: swipe sideways through topics, tap to switch. The current topic is highlighted. */
+.topic-strip {
+  display: flex; gap: 8px; overflow-x: auto; padding: 8px 12px; border-bottom: 1px solid var(--line);
+  scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.topic-strip[hidden] { display: none; }
+.topic-strip::-webkit-scrollbar { display: none; }
+.chip {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 6px 12px 6px 9px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--muted); font-size: .85rem;
+}
+.chip svg { color: var(--accent); }
+.chip.active { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+.chip.active svg { color: var(--bg); }
+
+/* The topic icon gliding between card and header. */
+::view-transition-group(topic-icon) { animation-duration: .38s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
+.reader .feed { flex: 1; min-height: 0; height: auto; touch-action: pan-y; }
+.reader .feed[hidden], .passages[hidden] { display: none; }
+/* Keeps the title centred: an invisible counterweight the same width as the back button. */
+.reader-streak { flex: 0 0 92px; justify-content: flex-end; }   /* same width as the back button: keeps the title centred */
+#reader-close { flex: 0 0 92px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Topic passages: one passage per screen, swipe up/down; tap to read on. */
+.passages {
+  position: relative;               /* cards' offsetTop is measured from here */
+  flex: 1; min-height: 0; overflow-y: auto; scroll-snap-type: y mandatory;
+  overscroll-behavior: contain; touch-action: pan-y; overflow-anchor: none;
+}
+/* At least one screen tall; a long passage makes its card taller. Browsers let you scroll freely
+   inside a snap item taller than the screen, then snap to the next item after its end. */
+.pcard {
+  min-height: 100%; scroll-snap-align: start; scroll-snap-stop: always; cursor: pointer;
+  display: flex; flex-direction: column;
+  padding: 24px 28px; max-width: 640px; margin: 0 auto;
+}
+/* Centred when the passage is short; starts at the top when it is long (auto margins collapse). */
+.pinner { margin: auto 0; display: flex; flex-direction: column; gap: 14px; }
+.pcard.tall { padding-bottom: 48px; }
+.pcard:focus-visible { outline: 2px solid var(--accent); outline-offset: -8px; border-radius: 16px; }
+.pref { margin: 0; color: var(--muted); font-size: .95rem; font-weight: 600; }
+.ptext { font-family: var(--font-verse); margin: 0; }
+/* Passage text size by total length (set in reader.js); size-s is the floor, never smaller. */
+.ptext.size-l { font-size: clamp(1.6rem, 6.4vw, 2.1rem); line-height: 1.42; }   /* ≥ 25.6px: always above size-m */
+.ptext.size-m { font-size: 1.4rem; line-height: 1.5; }                          /* 22.4px */
+.ptext.size-s { font-size: 1.2rem; line-height: 1.55; }
+.vnum { color: var(--accent); font-family: var(--font-ui); font-size: .62em; font-weight: 600; margin-right: 3px; }
+.pmore { margin: 0; color: var(--accent); font-size: .9rem; font-weight: 600; background: none; border: none; padding: 6px 0; cursor: pointer; }
+.pfoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pfoot .words {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+  padding: 6px 14px; cursor: pointer; color: var(--text); font-size: .85rem;
+}
+.passages.slide-left { animation: in-left .28s ease-out; }
+.passages.slide-right { animation: in-right .28s ease-out; }
+.feed.slide-left { animation: in-left .28s ease-out; }
+.feed.slide-right { animation: in-right .28s ease-out; }
+@keyframes in-left { from { transform: translateX(40px); opacity: 0; } }
+@keyframes in-right { from { transform: translateX(-40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .feed.slide-left, .feed.slide-right { animation: none; } }
+.plan { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; background: var(--surface); }
+.plan h3 { font-size: 1rem; margin: 0 0 4px; }
+.plan p { margin: 0 0 10px; }
+.plan .plan-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.plan .link { background: none; border: none; color: var(--muted); cursor: pointer; text-decoration: underline; padding: 0; }
+.progress { height: 6px; border-radius: 3px; background: var(--line); margin: 10px 0 12px; overflow: hidden; }
+.progress > span { display: block; height: 100%; background: var(--accent); }
+.btn {
+  background: var(--accent); color: var(--bg); border: none; border-radius: 999px;
+  padding: 10px 18px; cursor: pointer; font-weight: 600;
+}
+.btn.ghost { background: none; color: var(--text); border: 1px solid var(--line); }
+.btn:disabled { opacity: .5; }
+.row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 0; border-bottom: 1px solid var(--line);
+}
+.row select { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
+.theme-verse {
+  font-family: var(--font-verse); font-size: 1.1rem; line-height: 1.5; margin: 28px 0 0;
+  padding-left: 14px; border-left: 3px solid var(--accent);
+}
+.theme-verse cite { display: block; margin-top: 6px; font-style: normal; font-family: var(--font-ui); font-size: .9rem; color: var(--muted); }
+.credit { margin-top: 24px; font-size: .85rem; line-height: 1.5; }
+.saved-list { list-style: none; padding: 0; margin: 0; }
+.saved-list li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.saved-list .v { font-family: var(--font-verse); margin: 0 0 6px; }
+.saved-list .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: .9rem; }
+.saved-list button { background: none; border: none; color: var(--accent); cursor: pointer; padding: 0; }
+
+/* ---- Tabs ---- */
+.tabs {
+  display: flex; border-top: 1px solid var(--line); background: var(--surface);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabs button { flex: 1; background: none; border: none; padding: 12px 4px; cursor: pointer; color: var(--muted); }
+.tabs button[aria-current="page"] { color: var(--accent); font-weight: 600; }
+
+/* ---- Dialog, cards, toast ---- */
+dialog {
+  border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--text);
+  width: min(92vw, 420px); padding: 20px;
+}
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog label { display: block; font-weight: 600; margin-bottom: 8px; }
+dialog input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.error { color: var(--danger); font-size: .9rem; }
+.install-card {
+  position: fixed; left: 16px; right: 16px; bottom: calc(72px + env(safe-area-inset-bottom));
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .18);
+}
+.install-card p { margin: 0 0 8px; }
+/* ---- Original-language word sheet (slides up from the bottom) ---- */
+.sheet { position: fixed; inset: 0; z-index: 20; }
+.sheet[hidden] { display: none; }
+.sheet-backdrop { position: absolute; inset: 0; background: rgb(0 0 0 / .4); opacity: 0; transition: opacity .2s; }
+/* Header (grip + ✕) stays put; only the body scrolls, so ✕ is always reachable. */
+.sheet-panel {
+  position: absolute; left: 0; right: 0; bottom: 0; max-height: 75dvh;
+  display: flex; flex-direction: column;
+  background: var(--surface); color: var(--text); border-radius: 20px 20px 0 0;
+  box-shadow: 0 -8px 30px rgb(0 0 0 / .2);
+  transform: translateY(100%); transition: transform .22s ease-out;
+  max-width: 640px; margin: 0 auto;
+}
+.sheet-head { position: relative; flex: 0 0 auto; padding: 10px 20px 0; }
+.sheet-scroll {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 0 20px calc(16px + env(safe-area-inset-bottom));
+}
+.sheet.open .sheet-backdrop { opacity: 1; }
+.sheet.open .sheet-panel { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) { .sheet-panel, .sheet-backdrop { transition: none; } }
+.sheet-grip { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 6px; }
+.sheet-close { position: absolute; top: 10px; right: 12px; background: none; border: none; font-size: 1.1rem; color: var(--muted); cursor: pointer; padding: 6px; }
+.ws-entry { padding: 10px 0 14px; border-bottom: 1px solid var(--line); }
+.ws-entry:last-child { border-bottom: none; }
+.ws-entry p { margin: 0 0 6px; }
+.ws-english { color: var(--muted); font-size: .9rem; padding-right: 32px; }
+.ws-original { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.ws-word { font-size: 1.9rem; line-height: 1.2; font-family: "SBL Hebrew", "SBL Greek", "Ezra SIL", "Gentium Plus", "Times New Roman", serif; }
+.ws-translit { font-style: italic; color: var(--muted); font-size: 1.05rem; }
+.ws-meta { font-size: .8rem; color: var(--muted); letter-spacing: .01em; }
+.ws-gloss { font-family: var(--font-verse); font-size: 1.15rem; font-weight: 600; }
+.ws-def { font-size: .92rem; line-height: 1.5; white-space: pre-line; color: var(--text); }
+.ws-def.clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.sheet-credit { font-size: .72rem; color: var(--muted); margin: 10px 0 0; line-height: 1.4; }
+.sheet-credit a { color: inherit; }
+
+.toast {
+  z-index: 30;   /* above the full-screen reader (z-index 10), so messages raised while reading are seen */
+  position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: .9rem;
+}

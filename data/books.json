@@ -1,0 +1,464 @@
+[
+ {
+  "id": "GEN",
+  "name": "Genesis",
+  "chapters": 50,
+  "v": "43d8286c6e",
+  "wv": "0ba6b7af21"
+ },
+ {
+  "id": "EXO",
+  "name": "Exodus",
+  "chapters": 40,
+  "v": "ede53bf0cb",
+  "wv": "87e98e6c7e"
+ },
+ {
+  "id": "LEV",
+  "name": "Leviticus",
+  "chapters": 27,
+  "v": "a4cb190898",
+  "wv": "b99066ed13"
+ },
+ {
+  "id": "NUM",
+  "name": "Numbers",
+  "chapters": 36,
+  "v": "5602eca209",
+  "wv": "2c8e5a4b2a"
+ },
+ {
+  "id": "DEU",
+  "name": "Deuteronomy",
+  "chapters": 34,
+  "v": "059e4255ca",
+  "wv": "3bf610ef91"
+ },
+ {
+  "id": "JOS",
+  "name": "Joshua",
+  "chapters": 24,
+  "v": "4fe126231d",
+  "wv": "565e36bbf3"
+ },
+ {
+  "id": "JDG",
+  "name": "Judges",
+  "chapters": 21,
+  "v": "027f734bd6",
+  "wv": "3289ac2cfb"
+ },
+ {
+  "id": "RUT",
+  "name": "Ruth",
+  "chapters": 4,
+  "v": "9b1632615e",
+  "wv": "6d8610bd4e"
+ },
+ {
+  "id": "1SA",
+  "name": "1 Samuel",
+  "chapters": 31,
+  "v": "91d2aee82d",
+  "wv": "c79cecaabc"
+ },
+ {
+  "id": "2SA",
+  "name": "2 Samuel",
+  "chapters": 24,
+  "v": "49159b3314",
+  "wv": "0f88707f97"
+ },
+ {
+  "id": "1KI",
+  "name": "1 Kings",
+  "chapters": 22,
+  "v": "5678021d15",
+  "wv": "49a5ca7cbe"
+ },
+ {
+  "id": "2KI",
+  "name": "2 Kings",
+  "chapters": 25,
+  "v": "2d998307b4",
+  "wv": "c848de0986"
+ },
+ {
+  "id": "1CH",
+  "name": "1 Chronicles",
+  "chapters": 29,
+  "v": "b7ccb33c4e",
+  "wv": "c22a7e3d1e"
+ },
+ {
+  "id": "2CH",
+  "name": "2 Chronicles",
+  "chapters": 36,
+  "v": "f4b1b29374",
+  "wv": "334410ef68"
+ },
+ {
+  "id": "EZR",
+  "name": "Ezra",
+  "chapters": 10,
+  "v": "34448cfbf5",
+  "wv": "31b4344aec"
+ },
+ {
+  "id": "NEH",
+  "name": "Nehemiah",
+  "chapters": 13,
+  "v": "a11a0ab4d8",
+  "wv": "e21ac6c753"
+ },
+ {
+  "id": "EST",
+  "name": "Esther",
+  "chapters": 10,
+  "v": "ac755154af",
+  "wv": "8ff8f9533c"
+ },
+ {
+  "id": "JOB",
+  "name": "Job",
+  "chapters": 42,
+  "v": "711a2b5701",
+  "wv": "6514fbdc08"
+ },
+ {
+  "id": "PSA",
+  "name": "Psalms",
+  "chapters": 150,
+  "v": "cdf4880f8f",
+  "wv": "553efc8e35"
+ },
+ {
+  "id": "PRO",
+  "name": "Proverbs",
+  "chapters": 31,
+  "v": "7cfd9b9cc6",
+  "wv": "8af4acf32e"
+ },
+ {
+  "id": "ECC",
+  "name": "Ecclesiastes",
+  "chapters": 12,
+  "v": "b9819db1e1",
+  "wv": "6ba2aa0c9f"
+ },
+ {
+  "id": "SNG",
+  "name": "Song of Solomon",
+  "chapters": 8,
+  "v": "78ac2ad9fa",
+  "wv": "7eccacbdc4"
+ },
+ {
+  "id": "ISA",
+  "name": "Isaiah",
+  "chapters": 66,
+  "v": "14f3122ec2",
+  "wv": "94d7246bc1"
+ },
+ {
+  "id": "JER",
+  "name": "Jeremiah",
+  "chapters": 52,
+  "v": "cd6ae48041",
+  "wv": "3d3a45b092"
+ },
+ {
+  "id": "LAM",
+  "name": "Lamentations",
+  "chapters": 5,
+  "v": "22913dcbc2",
+  "wv": "0a83f62f35"
+ },
+ {
+  "id": "EZK",
+  "name": "Ezekiel",
+  "chapters": 48,
+  "v": "3bccd4b662",
+  "wv": "f335cfffe1"
+ },
+ {
+  "id": "DAN",
+  "name": "Daniel",
+  "chapters": 12,
+  "v": "27a02f48c2",
+  "wv": "4189f951d9"
+ },
+ {
+  "id": "HOS",
+  "name": "Hosea",
+  "chapters": 14,
+  "v": "742894d0c6",
+  "wv": "1feca6cb91"
+ },
+ {
+  "id": "JOL",
+  "name": "Joel",
+  "chapters": 3,
+  "v": "84271f0b43",
+  "wv": "63eaa9bfcd"
+ },
+ {
+  "id": "AMO",
+  "name": "Amos",
+  "chapters": 9,
+  "v": "97d6024c69",
+  "wv": "a7180a9280"
+ },
+ {
+  "id": "OBA",
+  "name": "Obadiah",
+  "chapters": 1,
+  "v": "01fc4f6aa3",
+  "wv": "49f1a3557f"
+ },
+ {
+  "id": "JON",
+  "name": "Jonah",
+  "chapters": 4,
+  "v": "2dd9ccea73",
+  "wv": "b90882def8"
+ },
+ {
+  "id": "MIC",
+  "name": "Micah",
+  "chapters": 7,
+  "v": "444e63583e",
+  "wv": "e15490764f"
+ },
+ {
+  "id": "NAM",
+  "name": "Nahum",
+  "chapters": 3,
+  "v": "02598fc60a",
+  "wv": "4fdbb6f4d5"
+ },
+ {
+  "id": "HAB",
+  "name": "Habakkuk",
+  "chapters": 3,
+  "v": "3b51869885",
+  "wv": "8f28e1b7a5"
+ },
+ {
+  "id": "ZEP",
+  "name": "Zephaniah",
+  "chapters": 3,
+  "v": "7bb45f8b8b",
+  "wv": "2a3f609447"
+ },
+ {
+  "id": "HAG",
+  "name": "Haggai",
+  "chapters": 2,
+  "v": "cbcc08bd58",
+  "wv": "f415a70096"
+ },
+ {
+  "id": "ZEC",
+  "name": "Zechariah",
+  "chapters": 14,
+  "v": "04a7c86b61",
+  "wv": "78c21c73a0"
+ },
+ {
+  "id": "MAL",
+  "name": "Malachi",
+  "chapters": 4,
+  "v": "28190bac5f",
+  "wv": "e168c64e23"
+ },
+ {
+  "id": "MAT",
+  "name": "Matthew",
+  "chapters": 28,
+  "v": "7cd0acba24",
+  "wv": "29b8a7bb24"
+ },
+ {
+  "id": "MRK",
+  "name": "Mark",
+  "chapters": 16,
+  "v": "0c598c264b",
+  "wv": "0cc5e0d0d0"
+ },
+ {
+  "id": "LUK",
+  "name": "Luke",
+  "chapters": 24,
+  "v": "ed255778d7",
+  "wv": "b129e136a6"
+ },
+ {
+  "id": "JHN",
+  "name": "John",
+  "chapters": 21,
+  "v": "a03e676f5a",
+  "wv": "a1a5f6d113"
+ },
+ {
+  "id": "ACT",
+  "name": "Acts",
+  "chapters": 28,
+  "v": "508bdfeecf",
+  "wv": "dd97c8f746"
+ },
+ {
+  "id": "ROM",
+  "name": "Romans",
+  "chapters": 16,
+  "v": "5d0ec2a33f",
+  "wv": "628d52e125"
+ },
+ {
+  "id": "1CO",
+  "name": "1 Corinthians",
+  "chapters": 16,
+  "v": "e1cf6e7c2e",
+  "wv": "d97455d579"
+ },
+ {
+  "id": "2CO",
+  "name": "2 Corinthians",
+  "chapters": 13,
+  "v": "8499a884be",
+  "wv": "af6ccb75f6"
+ },
+ {
+  "id": "GAL",
+  "name": "Galatians",
+  "chapters": 6,
+  "v": "8ddb37e19f",
+  "wv": "bda985386c"
+ },
+ {
+  "id": "EPH",
+  "name": "Ephesians",
+  "chapters": 6,
+  "v": "3f03a4f21a",
+  "wv": "bd86e4f209"
+ },
+ {
+  "id": "PHP",
+  "name": "Philippians",
+  "chapters": 4,
+  "v": "56ce272ac7",
+  "wv": "8b19f86abb"
+ },
+ {
+  "id": "COL",
+  "name": "Colossians",
+  "chapters": 4,
+  "v": "3842ae53a4",
+  "wv": "860f21c007"
+ },
+ {
+  "id": "1TH",
+  "name": "1 Thessalonians",
+  "chapters": 5,
+  "v": "4c2c79885d",
+  "wv": "b767e38823"
+ },
+ {
+  "id": "2TH",
+  "name": "2 Thessalonians",
+  "chapters": 3,
+  "v": "22eb2c7dc1",
+  "wv": "b0b9b721c4"
+ },
+ {
+  "id": "1TI",
+  "name": "1 Timothy",
+  "chapters": 6,
+  "v": "74ef73bae1",
+  "wv": "21b9d4956b"
+ },
+ {
+  "id": "2TI",
+  "name": "2 Timothy",
+  "chapters": 4,
+  "v": "e91fb428e2",
+  "wv": "e844d8fb19"
+ },
+ {
+  "id": "TIT",
+  "name": "Titus",
+  "chapters": 3,
+  "v": "59d00be509",
+  "wv": "01eeb68144"
+ },
+ {
+  "id": "PHM",
+  "name": "Philemon",
+  "chapters": 1,
+  "v": "3b21b7b52b",
+  "wv": "b9d93de000"
+ },
+ {
+  "id": "HEB",
+  "name": "Hebrews",
+  "chapters": 13,
+  "v": "daada29c6f",
+  "wv": "4048ca73a0"
+ },
+ {
+  "id": "JAS",
+  "name": "James",
+  "chapters": 5,
+  "v": "81f2d4b3bd",
+  "wv": "f944128533"
+ },
+ {
+  "id": "1PE",
+  "name": "1 Peter",
+  "chapters": 5,
+  "v": "e8e9fdf30f",
+  "wv": "664d13ada1"
+ },
+ {
+  "id": "2PE",
+  "name": "2 Peter",
+  "chapters": 3,
+  "v": "6419f579de",
+  "wv": "af093c6a46"
+ },
+ {
+  "id": "1JN",
+  "name": "1 John",
+  "chapters": 5,
+  "v": "afcdb927da",
+  "wv": "5adfdac78e"
+ },
+ {
+  "id": "2JN",
+  "name": "2 John",
+  "chapters": 1,
+  "v": "77f128b950",
+  "wv": "f20b10de3b"
+ },
+ {
+  "id": "3JN",
+  "name": "3 John",
+  "chapters": 1,
+  "v": "d7bddf8607",
+  "wv": "a4cf3d94af"
+ },
+ {
+  "id": "JUD",
+  "name": "Jude",
+  "chapters": 1,
+  "v": "32c13eba00",
+  "wv": "dd6158e76c"
+ },
+ {
+  "id": "REV",
+  "name": "Revelation",
+  "chapters": 22,
+  "v": "a15fc3df0b",
+  "wv": "7e082ca0db"
+ }
+]

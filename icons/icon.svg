@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#1c1a17"/>
+  <!-- a vine branch (John 15:5) -->
+  <path d="M150 400 C 220 330, 250 250, 360 120" fill="none" stroke="#e0a458" stroke-width="22" stroke-linecap="round"/>
+  <path d="M232 300 C 200 250, 150 250, 128 262 C 150 300, 200 310, 232 300 Z" fill="#8fb36a"/>
+  <path d="M282 220 C 300 170, 350 150, 378 156 C 368 200, 326 226, 282 220 Z" fill="#8fb36a"/>
+  <path d="M310 175 C 280 140, 240 140, 222 150 C 242 180, 282 188, 310 175 Z" fill="#a9c985"/>
+  <circle cx="196" cy="350" r="16" fill="#7a3e7a"/>
+  <circle cx="222" cy="366" r="16" fill="#7a3e7a"/>
+  <circle cx="206" cy="380" r="16" fill="#7a3e7a"/>
+</svg>
